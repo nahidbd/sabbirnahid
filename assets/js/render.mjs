@@ -52,7 +52,19 @@ function smooth(pts) {
   return dd;
 }
 function delta(d) {
-  var secs = d.sectors || [], n = secs.length || 1, r = rng(11), idx = 0;
+  // Branch labels come from specialism.branches if set, otherwise from the sector tags.
+  var br = d.specialism && d.specialism.branches;
+  var secs = (br && br.length ? br.map(function (b) { return { name: b }; }) : d.sectors) || [], n = secs.length || 1, r = rng(11), idx = 0;
+  // Long labels wrap onto two lines, split at the space nearest the middle.
+  var label = function (txt, x, y) {
+    var t = String(txt), cut = -1;
+    if (t.length > 14) {
+      for (var k = 0; k < t.length; k++) if (t[k] === " " && (cut < 0 || Math.abs(k - t.length / 2) < Math.abs(cut - t.length / 2))) cut = k;
+    }
+    if (cut < 0) return '<text x="' + x + '" y="' + y + '" text-anchor="middle">' + esc(t) + '</text>';
+    return '<text x="' + x + '" y="' + y + '" text-anchor="middle"><tspan x="' + x + '">' + esc(t.slice(0, cut)) +
+      '</tspan><tspan x="' + x + '" dy="19">' + esc(t.slice(cut + 1)) + '</tspan></text>';
+  };
   var sx = 270, sy = 250, ey = 528;
   var out = [];
   var path = function (pts, w, cls) {
@@ -74,12 +86,12 @@ function delta(d) {
     path([tw, [tw[0] + (t >= 0 ? 22 : -22) + j() * 0.4, tw[1] + 34], [tw[0] + (t >= 0 ? 34 : -34), tw[1] + 78]], 1.2, "twig");
     var tw2 = pts[3];
     path([tw2, [tw2[0] + (t >= 0 ? -16 : 16), tw2[1] + 20], [tw2[0] + (t >= 0 ? -22 : 22), tw2[1] + 46]], 1, "twig");
-    ends.push('<g class="end" style="--i:' + (idx + i) + '"><circle cx="' + ex.toFixed(1) + '" cy="' + ey + '" r="5"/><text x="' + ex.toFixed(1) + '" y="' + (ey + 30) + '" text-anchor="middle">' + esc(s.tag || s.name) + '</text></g>');
+    ends.push('<g class="end" style="--i:' + (idx + i) + '"><circle cx="' + ex.toFixed(1) + '" cy="' + ey + '" r="5"/>' + label(s.tag || s.name, ex.toFixed(1), ey + 30) + '</g>');
   });
   var src = '<g class="end" style="--i:0"><circle cx="' + (sx - 6) + '" cy="2" r="5"/><text x="' + (sx + 14) + '" y="30">' + esc((d.specialism && d.specialism.title) || "") + '</text></g>';
-  var label = "Illustration: one river, " + ((d.specialism && d.specialism.title) || "DPI governance") + ", splitting into " +
+  var aria = "Illustration: one river, " + ((d.specialism && d.specialism.title) || "DPI governance") + ", splitting into " +
     secs.map(function (s) { return s.name; }).join(", ");
-  return '<svg viewBox="0 0 540 590" role="img" aria-label="' + esc(label) + '" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+  return '<svg viewBox="0 0 540 590" role="img" aria-label="' + esc(aria) + '" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
     out.join("") + src + ends.join("") + '</svg>';
 }
 

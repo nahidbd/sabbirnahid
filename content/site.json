@@ -100,6 +100,7 @@
   "cvProfile": "E-governance and digital transformation professional with 18+ years of experience modernizing public institutions across Bangladesh. Expert in digital public infrastructure (DPI) design, business process re-engineering (BPMN 2.0), data governance and data management, policy analysis and development, change management, and ICT-enabled service reform. Delivered national-scale DPI for RJSC — Bangladesh's foundational business registry serving every registered company and firm — and NGOAB's integrated e-governance platform under UNDP's ISPAT project. Track record spanning the full reform cycle: as-is analysis, policy research, system design, data governance frameworks, stakeholder engagement, training, and post-deployment embedding across UNDP, USAID, and British Council-financed programmes. ISO 27001:2022 Lead Auditor | PMP | PRINCE2 | ITIL | Six Sigma Black Belt.",
   "specialism": {
     "title": "DPI Governance",
+    "branches": ["Business Analysis", "Policy Analysis", "Business Process Reform", "Data Governance"],
     "layers": [
       "Policy & institutional design",
       "Architecture & standards",
