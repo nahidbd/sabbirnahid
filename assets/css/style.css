@@ -126,7 +126,7 @@ h1{font-size:clamp(42px,7.6cqi,96px);font-weight:700;font-stretch:80%;letter-spa
 .xi p:not(.xt),.sec p,.pi p,.ri p{font-size:16.5px}
 .xt{font:400 14.5px/1.5 var(--ui);color:var(--muted);margin-top:10px!important}
 .sectors{display:grid;gap:30px 56px}
-@media (min-width:760px){.sectors{grid-template-columns:1fr 1fr}}
+@media (min-width:760px){.sectors{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:30px 40px}}
 .sec{border-top:2px solid var(--river);padding-top:16px}
 
 /* ---------- experience ---------- */
