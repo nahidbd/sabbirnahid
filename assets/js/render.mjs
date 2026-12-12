@@ -89,7 +89,7 @@ function home(d) {
 
   set("profile", '<div class="hero-copy">' +
       '<p class="where">' + esc(p.location) + ', ' + esc(p.timezone) + '</p>' +
-      (p.photo ? '<img class="portrait" src="' + esc(p.photo) + '" alt="' + esc(p.name) + '">' : '') +
+      (p.photo ? '<img class="portrait" src="' + esc(p.photo) + '" alt="' + esc(p.name + ", " + p.title) + '" width="112" height="112" fetchpriority="high">' : '') +
       '<h1>' + esc(p.name) + '</h1>' +
       '<p class="title">' + esc(p.title) + '</p>' +
       '<p class="summary">' + esc(d.summary) + '</p>' +
@@ -281,7 +281,7 @@ export function headFor(d, page) {
     "givenName": s.givenName || undefined, "familyName": s.familyName || undefined,
     "url": abs(base, "/"),
     "jobTitle": p.title, "description": d.summary, "email": "mailto:" + p.email,
-    "image": p.photo ? abs(base, p.photo) : img || undefined,
+    "image": p.photo ? { "@type": "ImageObject", "url": abs(base, p.photo), "width": 600, "height": 600, "caption": p.name } : img || undefined,
     "address": { "@type": "PostalAddress", "addressLocality": "Dhaka", "addressCountry": "BD" },
     "nationality": { "@type": "Country", "name": "Bangladesh" },
     "sameAs": [p.linkedin].concat(s.sameAs || []).filter(Boolean),
