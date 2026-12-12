@@ -54,8 +54,8 @@
       "value": "18+ years in e-governance & DPI"
     },
     {
-      "label": "Current role",
-      "value": "National Consultant, UNDP Bangladesh (ISPAT)"
+      "label": "Recent role",
+      "value": "National Consultant, UNDP Bangladesh (ISPAT), to Dec 2026"
     },
     {
       "label": "Practice",
@@ -208,7 +208,7 @@
       "project": "ISPAT – Institutional Strengthening for Promoting Accelerated Transformation",
       "role": "National Consultant – Technical Project Implementation Expert",
       "period": "Mar 2026 – Dec 2026",
-      "current": true,
+      "current": false,
       "groups": [
         {
           "title": "E-Governance & DPI",
@@ -467,7 +467,7 @@
     "name": "NGOAB Online Solutions",
     "client": "NGO Affairs Bureau, Prime Minister's Office",
     "funder": "UNDP Bangladesh · ISPAT Project",
-    "role": "National Consultant – IT Expert, then Technical Project Implementation Expert (Apr 2025 – present)",
+    "role": "National Consultant – IT Expert, then Technical Project Implementation Expert (Apr 2025 – Dec 2026)",
     "challenge": "Every NGO and foreign-funded project in Bangladesh is registered, approved and monitored by the NGO Affairs Bureau. The work relied on paper-based workflows across multiple offices, with field-level verification by district and upazila administrations.",
     "solution": "Four integrated online platforms — an NGO registration portal, a compliance tracking system, an SDG-aligned reporting dashboard and citizen-facing e-services — under an ISO 27001-based data governance framework, with role-based dashboards scoped to each user's role and jurisdiction.",
     "users": [
