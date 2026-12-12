@@ -110,11 +110,6 @@
   },
   "sectors": [
     {
-      "name": "CRVS",
-      "tag": "Civil registration",
-      "text": "Birth and death registration (BDRIS) as the foundation of legal identity, service delivery and official statistics."
-    },
-    {
       "name": "Trade & Business Registry",
       "tag": "Registries",
       "text": "RJSC, the national registry for every company and firm, plus Union Parishad trade licences and inland container depot automation."
