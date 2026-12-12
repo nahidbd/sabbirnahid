@@ -18,9 +18,12 @@
     "url": "https://sabbirnahid.pages.dev",
     "title": "Sabbir Ahmed Nahid — E-Governance & DPI Specialist, Bangladesh",
     "description": "Dhaka-based e-governance and digital public infrastructure (DPI) specialist with 18+ years on UNDP, USAID and British Council programmes in Bangladesh.",
-    "cvTitle": "CV — Sabbir Ahmed Nahid, E-Governance & Digital Transformation Specialist",
+    "cvTitle": "Sabbir Ahmed Nahid — CV | E-Governance & DPI Specialist",
     "cvDescription": "Full CV of Sabbir Ahmed Nahid: 18+ years in e-governance, DPI, business process reform, data governance and ICT for UNDP, USAID and British Council in Bangladesh.",
     "image": "/assets/img/og.png",
+    "givenName": "Sabbir Ahmed",
+    "familyName": "Nahid",
+    "alternateNames": ["Sabbir Nahid", "S. A. Nahid"],
     "keywords": [
       "E-Governance",
       "Digital Public Infrastructure (DPI)",

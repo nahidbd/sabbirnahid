@@ -253,6 +253,14 @@ function cv(d) {
 /* ---------- SEO: <head> metadata and structured data ---------- */
 function abs(base, path) { return path ? (/^https?:/.test(path) ? path : base.replace(/\/$/, "") + path) : ""; }
 
+/* Date the content last changed: the later of seo.updated and the newest article, so adding an article
+   moves "last modified" (in structured data and sitemap.xml) without editing anything else. */
+export function lastModified(d) {
+  var dates = [(d.seo || {}).updated].concat((d.writing || []).map(function (w) { return w.date; }))
+    .filter(function (x) { return /^\d{4}-\d{2}-\d{2}/.test(x || ""); }).sort();
+  return dates.length ? dates[dates.length - 1].slice(0, 10) : "";
+}
+
 export function headFor(d, page) {
   var p = d.person, s = d.seo || {}, base = s.url || "";
   var isCv = page === "cv";
@@ -261,8 +269,17 @@ export function headFor(d, page) {
   var url = abs(base, isCv ? "/cv" : "/");
   var img = abs(base, s.image);
   var personId = abs(base, "/#person");
+  // Schools are read from the "education" list ("detail" is "School, Country · Year"), so they stay in step with the CV.
+  var schools = [];
+  (d.education || []).forEach(function (e) {
+    var school = String(e.detail || "").split(" · ")[0].split(",")[0].trim();
+    if (school && schools.indexOf(school) < 0) schools.push(school);
+  });
   var person = {
-    "@type": "Person", "@id": personId, "name": p.name, "url": abs(base, "/"),
+    "@type": "Person", "@id": personId, "name": p.name,
+    "alternateName": s.alternateNames && s.alternateNames.length ? s.alternateNames : undefined,
+    "givenName": s.givenName || undefined, "familyName": s.familyName || undefined,
+    "url": abs(base, "/"),
     "jobTitle": p.title, "description": d.summary, "email": "mailto:" + p.email,
     "image": p.photo ? abs(base, p.photo) : img || undefined,
     "address": { "@type": "PostalAddress", "addressLocality": "Dhaka", "addressCountry": "BD" },
@@ -270,13 +287,15 @@ export function headFor(d, page) {
     "sameAs": [p.linkedin].concat(s.sameAs || []).filter(Boolean),
     "knowsAbout": s.keywords || [],
     "knowsLanguage": (d.languages || []).map(function (l) { return l.title; }),
-    "alumniOf": [
-      { "@type": "CollegeOrUniversity", "name": "East West University" },
-      { "@type": "CollegeOrUniversity", "name": "Presidency University" }
-    ],
+    "alumniOf": schools.map(function (n) { return { "@type": "EducationalOrganization", "name": n }; }),
+    "hasOccupation": {
+      "@type": "Occupation", "name": p.title,
+      "occupationLocation": { "@type": "Country", "name": "Bangladesh" },
+      "skills": (d.expertise || []).map(function (x) { return x.title; }).join(", ") || undefined
+    },
     "worksFor": [
       { "@type": "Organization", "name": "United Nations Development Programme (UNDP) Bangladesh" },
-      { "@type": "Organization", "name": p.firm }
+      { "@type": "Organization", "name": p.firm, "founder": { "@id": personId } }
     ],
     "hasCredential": (d.certifications || []).map(function (c) {
       return { "@type": "EducationalOccupationalCredential", "name": c.title, "credentialCategory": "certification",
@@ -285,15 +304,26 @@ export function headFor(d, page) {
     "memberOf": (d.memberships || []).map(function (m) { return { "@type": "Organization", "name": m.split(" (")[0] }; })
   };
   var graph = [
-    { "@type": "WebSite", "@id": abs(base, "/#website"), "url": abs(base, "/"), "name": p.name, "inLanguage": "en", "publisher": { "@id": personId } },
+    { "@type": "WebSite", "@id": abs(base, "/#website"), "url": abs(base, "/"), "name": p.name,
+      "alternateName": s.alternateNames && s.alternateNames.length ? s.alternateNames[0] : undefined,
+      "inLanguage": "en-GB", "publisher": { "@id": personId } },
     { "@type": "ProfilePage", "@id": url + "#page", "url": url, "name": title, "description": desc,
-      "isPartOf": { "@id": abs(base, "/#website") }, "mainEntity": { "@id": personId }, "inLanguage": "en",
-      "dateModified": s.updated || undefined },
+      "isPartOf": { "@id": abs(base, "/#website") }, "mainEntity": { "@id": personId }, "about": { "@id": personId },
+      "inLanguage": "en-GB", "primaryImageOfPage": img ? { "@type": "ImageObject", "url": img, "width": 1200, "height": 630 } : undefined,
+      "dateModified": lastModified(d) || undefined,
+      "breadcrumb": isCv ? { "@id": url + "#breadcrumb" } : undefined },
     person
   ];
+  if (isCv) {
+    graph.push({ "@type": "BreadcrumbList", "@id": url + "#breadcrumb", "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": abs(base, "/") },
+      { "@type": "ListItem", "position": 2, "name": "CV", "item": url }
+    ] });
+  }
   byDate(d.writing).forEach(function (w) {
-    graph.push({ "@type": "NewsArticle", "headline": w.title, "url": w.url, "datePublished": w.date,
-      "author": { "@id": personId }, "publisher": { "@type": "Organization", "name": w.outlet },
+    graph.push({ "@type": /op-?ed|opinion|column/i.test(w.type || "") ? "OpinionNewsArticle" : "NewsArticle",
+      "@id": w.url, "headline": w.title, "url": w.url, "mainEntityOfPage": w.url, "datePublished": w.date,
+      "inLanguage": "en", "author": { "@id": personId }, "publisher": { "@type": "NewsMediaOrganization", "name": w.outlet },
       "description": w.summary || undefined, "keywords": (w.tags || []).join(", ") || undefined });
   });
   var json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
@@ -315,8 +345,8 @@ export function headFor(d, page) {
       (img ? '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' : "") +
       m("property", "og:image:alt", p.name + " — " + p.title) +
       m("property", "og:locale", "en_GB") +
-      m("property", "profile:first_name", "Sabbir Ahmed") +
-      m("property", "profile:last_name", "Nahid") +
+      m("property", "profile:first_name", s.givenName) +
+      m("property", "profile:last_name", s.familyName) +
       m("name", "twitter:card", "summary_large_image") +
       m("name", "twitter:title", title) +
       m("name", "twitter:description", desc) +

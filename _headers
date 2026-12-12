@@ -6,9 +6,7 @@
 
 /content/*
   Cache-Control: no-cache
+  X-Robots-Tag: noindex
 
 /assets/*
   Cache-Control: public, max-age=86400
-
-/sitemap.xml
-  Content-Type: application/xml; charset=utf-8
